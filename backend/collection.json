@@ -1,0 +1,873 @@
+{
+  "info": {
+    "name": "Live Scoring & Realtime Leaderboard API",
+    "description": "API Collection untuk aplikasi Live Scoring System & Realtime Leaderboard. Berisi semua endpoint untuk mengelola tim, round (babak), submit skor/jawaban, dan auth.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Login Admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const responseJson = pm.response.json();",
+                  "if (responseJson.access_token) {",
+                  "    pm.collectionVariables.set(\"jwt_token\", responseJson.access_token);",
+                  "    console.log(\"Token JWT berhasil diset otomatis ke variable {{jwt_token}}\");",
+                  "}"
+                ],
+                "type": "javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"admin123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Login menggunakan kredensial admin default untuk mendapatkan access_token JWT."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Profile Info",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/auth/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ]
+            },
+            "description": "Mendapatkan informasi profil pengguna yang sedang login berdasarkan token JWT."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Teams",
+      "item": [
+        {
+          "name": "Get All Teams",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/teams",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "teams"
+              ]
+            },
+            "description": "Mengambil semua daftar tim beserta skor saat ini."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Team",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const responseJson = pm.response.json();",
+                  "if (responseJson.id) {",
+                  "    pm.collectionVariables.set(\"team_id\", responseJson.id);",
+                  "    console.log(\"ID Tim baru disimpan ke variable {{team_id}}\");",
+                  "}"
+                ],
+                "type": "javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Tim Epsilon\",\n  \"schoolName\": \"SMA Negeri 5 Bandung\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/teams",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "teams"
+              ]
+            },
+            "description": "Menambahkan tim baru untuk berpartisipasi dalam kompetisi."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Team By ID",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/teams/{{team_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "teams",
+                "{{team_id}}"
+              ]
+            },
+            "description": "Mengambil detail satu tim tertentu berdasarkan ID (UUID)."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Team",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Tim Epsilon Modified\",\n  \"schoolName\": \"SMA Negeri 5 Bandung Juara\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/teams/{{team_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "teams",
+                "{{team_id}}"
+              ]
+            },
+            "description": "Mengubah nama atau sekolah dari tim yang sudah ada berdasarkan ID."
+          },
+          "response": []
+        },
+        {
+          "name": "Reset Score One Team",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/teams/{{team_id}}/reset-score",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "teams",
+                "{{team_id}}",
+                "reset-score"
+              ]
+            },
+            "description": "Mereset skor total tim tertentu kembali menjadi 0 (skor dihitung ulang/direset)."
+          },
+          "response": []
+        },
+        {
+          "name": "Reset All Teams' Scores",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/teams/reset-all-scores",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "teams",
+                "reset-all-scores"
+              ]
+            },
+            "description": "Mereset skor total SELURUH tim yang ada menjadi 0."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Team",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/teams/{{team_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "teams",
+                "{{team_id}}"
+              ]
+            },
+            "description": "Menghapus tim dari database berdasarkan ID."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Rounds (Babak)",
+      "item": [
+        {
+          "name": "Get All Rounds",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/rounds",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rounds"
+              ]
+            },
+            "description": "Mendapatkan daftar semua babak (round) beserta pengaturannya (Public)."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Active Round",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/rounds/active",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rounds",
+                "active"
+              ]
+            },
+            "description": "Mendapatkan data babak yang sedang aktif saat ini (Public, digunakan untuk Display TV)."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Round",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const responseJson = pm.response.json();",
+                  "if (responseJson.id) {",
+                  "    pm.collectionVariables.set(\"round_id\", responseJson.id);",
+                  "    console.log(\"ID Round baru disimpan ke variable {{round_id}}\");",
+                  "}"
+                ],
+                "type": "javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Survivor Battle\",\n  \"correctPoint\": 200,\n  \"wrongPoint\": -100,\n  \"emptyPoint\": 0,\n  \"isActive\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/rounds",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rounds"
+              ]
+            },
+            "description": "Membuat babak baru beserta bobot poin masing-masing aksi (Benar, Salah, Kosong)."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Round By ID",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/rounds/{{round_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rounds",
+                "{{round_id}}"
+              ]
+            },
+            "description": "Mendapatkan detail babak tertentu berdasarkan ID."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Round",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Survivor Battle Rematch\",\n  \"correctPoint\": 250,\n  \"wrongPoint\": -120,\n  \"emptyPoint\": -10,\n  \"isActive\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/rounds/{{round_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rounds",
+                "{{round_id}}"
+              ]
+            },
+            "description": "Mengubah pengaturan nama, bobot poin, atau status aktif babak tertentu."
+          },
+          "response": []
+        },
+        {
+          "name": "Set Active Round",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/rounds/{{round_id}}/set-active",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rounds",
+                "{{round_id}}",
+                "set-active"
+              ]
+            },
+            "description": "Mengaktifkan babak tertentu sekaligus menonaktifkan babak lain secara otomatis (hanya boleh 1 babak aktif pada satu waktu)."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Round",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/rounds/{{round_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rounds",
+                "{{round_id}}"
+              ]
+            },
+            "description": "Menghapus babak dari database."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Scores & Submit",
+      "item": [
+        {
+          "name": "Submit Answer",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"teamId\": \"{{team_id}}\",\n  \"roundId\": \"{{round_id}}\",\n  \"answerType\": \"CORRECT\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/scores/submit",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "scores",
+                "submit"
+              ]
+            },
+            "description": "Menginput jawaban dari tim pada babak tertentu. Tipe jawaban harus salah satu dari: `CORRECT`, `WRONG`, atau `EMPTY`. Ini akan memicu hitung skor otomatis dan broadcast via Socket.IO."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Leaderboard",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/scores/leaderboard",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "scores",
+                "leaderboard"
+              ]
+            },
+            "description": "Mendapatkan data leaderboard real-time dengan daftar tim yang sudah diurutkan berdasarkan skor tertinggi (Public)."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Stats Summary",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/scores/stats",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "scores",
+                "stats"
+              ]
+            },
+            "description": "Mendapatkan ringkasan statistik (jumlah tim, total babak, total jawaban diinput) untuk dashboard admin."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Answer Logs",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/scores/logs?limit=50&teamId=&roundId=",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "scores",
+                "logs"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "50",
+                  "description": "Batas jumlah log yang diambil"
+                },
+                {
+                  "key": "teamId",
+                  "value": "",
+                  "description": "Filter log berdasarkan ID tim (opsional)"
+                },
+                {
+                  "key": "roundId",
+                  "value": "",
+                  "description": "Filter log berdasarkan ID babak (opsional)"
+                }
+              ]
+            },
+            "description": "Mendapatkan riwayat (log) penginputan jawaban yang diurutkan dari yang terbaru."
+          },
+          "response": []
+        },
+        {
+          "name": "Undo Answer (Delete Log)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/scores/logs/{{log_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "scores",
+                "logs",
+                "{{log_id}}"
+              ]
+            },
+            "description": "Membatalkan (undo) penginputan jawaban dengan menghapus log-nya berdasarkan log ID. Skor tim akan otomatis ter-update."
+          },
+          "response": []
+        },
+        {
+          "name": "Reset All Scores",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/scores/reset-all",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "scores",
+                "reset-all"
+              ]
+            },
+            "description": "Menghapus semua riwayat jawaban dan menyetel ulang skor seluruh tim menjadi 0."
+          },
+          "response": []
+        },
+        {
+          "name": "Reset Specific Team Score",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/scores/reset-team/{{team_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "scores",
+                "reset-team",
+                "{{team_id}}"
+              ]
+            },
+            "description": "Menghapus seluruh riwayat jawaban dan menyetel ulang skor tim tertentu menjadi 0."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "System Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/health",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "health"
+          ]
+            },
+        "description": "Mengecek status kesehatan server backend (Public)."
+      },
+      "response": []
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "javascript",
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "javascript",
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:4000/api",
+      "type": "string"
+    },
+    {
+      "key": "jwt_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "team_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "round_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "log_id",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}

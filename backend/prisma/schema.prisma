@@ -1,0 +1,70 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+
+datasource db {
+  provider = "postgresql"
+}
+
+
+model User {
+  id        String   @id @default(uuid())
+  username  String   @unique
+  password  String   // Hashed password
+  role      String   @default("ADMIN")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("users")
+}
+
+model Team {
+  id         String     @id @default(uuid())
+  name       String     @unique
+  schoolName String?
+  totalScore Int        @default(0) // Cache total poin untuk realtime broadcast
+  scoreLogs  ScoreLog[]
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+
+  @@map("teams")
+}
+
+model Round {
+  id           String     @id @default(uuid())
+  name         String     @unique
+  correctPoint Int
+  wrongPoint   Int
+  emptyPoint   Int        @default(0)
+  isActive     Boolean    @default(true)
+  scoreLogs    ScoreLog[]
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  @@map("rounds")
+}
+
+model ScoreLog {
+  id         String   @id @default(uuid())
+  teamId     String
+  team       Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  roundId    String
+  round      Round    @relation(fields: [roundId], references: [id], onDelete: Cascade)
+  
+  answerType AnswerType // Enum: CORRECT, WRONG, EMPTY
+  pointsEarned Int
+  
+  createdBy  String?
+  createdAt  DateTime   @default(now())
+
+  @@index([teamId])
+  @@index([roundId])
+  @@map("score_logs")
+}
+
+enum AnswerType {
+  CORRECT
+  WRONG
+  EMPTY
+}

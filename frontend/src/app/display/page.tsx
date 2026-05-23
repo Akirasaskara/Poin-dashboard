@@ -6,9 +6,10 @@ import apiClient from '@/lib/api';
 import { useScoringStore } from '@/store/useScoringStore';
 
 export default function DisplayPage() {
-  const { isConnected } = useSocket('display');
+  const { isConnected, socket } = useSocket('display');
   const { leaderboard, setLeaderboard } = useScoringStore();
   const [loading, setLoading] = useState(true);
+  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
 
   useEffect(() => {
     // Initial fetch of leaderboard
@@ -25,6 +26,37 @@ export default function DisplayPage() {
     
     fetchLeaderboard();
   }, [setLeaderboard]);
+
+  // Listen for real-time updates via WebSocket
+  useEffect(() => {
+    if (!socket) return;
+
+    // useSocket hook already updates leaderboard store on 'leaderboard-update'
+    // Here we just track the last-updated timestamp for UI feedback
+    const handleLeaderboardUpdate = (data: { timestamp: string }) => {
+      setLastUpdated(new Date(data.timestamp));
+      setLoading(false);
+    };
+
+    const handleScoresReset = () => {
+      // Re-fetch to get zeroed leaderboard (broadcast also triggers leaderboard-update,
+      // but we fetch explicitly here as a safety fallback)
+      apiClient.get('/scores/leaderboard')
+        .then((res) => {
+          setLeaderboard(res.data);
+          setLastUpdated(new Date());
+        })
+        .catch(console.error);
+    };
+
+    socket.on('leaderboard-update', handleLeaderboardUpdate);
+    socket.on('scores-reset', handleScoresReset);
+
+    return () => {
+      socket.off('leaderboard-update', handleLeaderboardUpdate);
+      socket.off('scores-reset', handleScoresReset);
+    };
+  }, [socket, setLeaderboard]);
 
   if (loading) {
     return (
@@ -46,7 +78,13 @@ export default function DisplayPage() {
       }}
     >
       {/* Header Info (Absolute to not disturb the flex layout) */}
-      <div className="absolute top-6 right-8 z-20 flex items-center gap-2 bg-black/50 px-4 py-2 rounded-full border border-white/10">
+      <div className="absolute top-6 right-8 z-20 flex items-center gap-3 bg-black/50 px-4 py-2 rounded-full border border-white/10">
+        {lastUpdated && (
+          <span className="text-xs text-slate-500 tracking-wide">
+            {lastUpdated.toLocaleTimeString('id-ID')}
+          </span>
+        )}
+        <div className="w-px h-4 bg-white/10" />
         <span className="relative flex h-3 w-3">
           {isConnected && (
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
@@ -63,16 +101,17 @@ export default function DisplayPage() {
         {/* Left Column - Rank 1 */}
         <div className="lg:col-span-5 flex items-center justify-center h-full">
           {rank1 ? (
-            <div className="w-full max-w-sm aspect-[3/4] bg-[#3B1967] rounded-xl flex flex-col items-center justify-center p-8 border border-[#5a2b9c] shadow-[0_0_50px_rgba(72,29,122,0.6)] relative overflow-hidden">
+            <div className="w-full max-w-sm aspect-3/4 bg-[#3B1967] rounded-xl flex flex-col items-center justify-center p-8 border border-[#5a2b9c] shadow-[0_0_50px_rgba(72,29,122,0.6)] relative overflow-hidden">
               {/* Inner subtle glow */}
               <div className="absolute inset-0 bg-linear-to-b from-white/5 to-transparent pointer-events-none" />
-              
-              {/* Avatar Placeholder */}
-              <div className="w-40 h-40 rounded-full bg-[#1e0c33] mb-8 shadow-inner" />
-              
+
               {/* Team Name */}
               <h2 className="text-white font-black text-4xl text-center leading-tight mb-4 uppercase tracking-wide">
                 {rank1.name}
+              </h2>
+              {/*school Name */}
+              <h2 className="text-white font-black text-2xl text-center leading-tight mb-4 uppercase tracking-wide">
+                {rank1.schoolName}
               </h2>
               
               {/* Score */}
@@ -85,11 +124,11 @@ export default function DisplayPage() {
           )}
         </div>
 
-        {/* Right Column - Ranks 2+ */}
+        
         <div className="lg:col-span-7 flex flex-col gap-3 w-full">
           {otherRanks.length > 0 ? (
             otherRanks.map((team, index) => {
-              const rank = index + 2; // Since it's slice(1)
+              const rank = index + 2; 
               const isTop3 = rank === 2 || rank === 3;
               
               return (
@@ -105,6 +144,11 @@ export default function DisplayPage() {
                   {/* Team Name */}
                   <div className="flex-1 text-white font-bold text-xl md:text-2xl uppercase ml-6 tracking-wide truncate">
                     {team.name}
+                  </div>
+
+                  {/*school Name */}  
+                  <div className="flex-1 text-white font-bold text-xl md:text-2xl uppercase ml-6 tracking-wide truncate">
+                    {team.schoolName}
                   </div>
                   
                   {/* Dash Separator */}
